@@ -3,10 +3,12 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SaveManager.Domain.Entities;
 using SaveManager.UI.ViewModels;
 using System;
+using System.Linq;
 
 namespace SaveManager.UI.Views
 {
@@ -48,8 +50,34 @@ namespace SaveManager.UI.Views
 
             Icon = LoadWindowIcon();
 
+            Activated += OnWindowActivated;
+            Deactivated += OnWindowDeactivated;
+
             if (DataContext is MainWindowViewModel vm)
                 vm.SetStorageProvider(StorageProvider);
+        }
+
+        private Vector _savesScrollOffset;
+
+        private ScrollViewer? FindSavesScrollViewer() =>
+            SavesTree.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+
+        private void OnWindowDeactivated(object? sender, EventArgs e)
+        {
+            if (FindSavesScrollViewer() is { } scroll)
+                _savesScrollOffset = scroll.Offset;
+        }
+
+        private void OnWindowActivated(object? sender, EventArgs e)
+        {
+            if (FindSavesScrollViewer() is not { } scroll)
+                return;
+
+            var offset = _savesScrollOffset;
+
+            scroll.Offset = offset;
+
+            Dispatcher.UIThread.Post(() => scroll.Offset = offset, DispatcherPriority.Background);
         }
 
         private static WindowIcon LoadWindowIcon()

@@ -16,6 +16,7 @@ namespace SaveManager.UI.ViewModels
             || IsRenameFolderDialogOpen
             || IsDeleteFolderConfirmOpen
             || IsDeleteSaveConfirmOpen
+            || IsReplaceSaveConfirmOpen
             || IsSettingsDialogOpen
             || IsSettingsDiscardPromptOpen
             || IsHowToUseOpen

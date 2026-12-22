@@ -83,14 +83,60 @@ namespace SaveManager.UI.ViewModels
             }
         }
 
-        [RelayCommand]
-        private async Task ReplaceSave()
+        private Save? _replaceSaveTarget;
+
+        private bool _isReplaceSaveConfirmOpen;
+        public bool IsReplaceSaveConfirmOpen
         {
-            if (SelectedGame == null || SelectedSave == null) return;
+            get => _isReplaceSaveConfirmOpen;
+            set
+            {
+                if (SetProperty(ref _isReplaceSaveConfirmOpen, value))
+                    NotifyOverlayStateChanged();
+            }
+        }
+
+        public string ReplaceSaveConfirmMessage =>
+            _replaceSaveTarget is null
+                ? string.Empty
+                : $"{_replaceSaveTarget.Name} is going to be replaced with the current game save, do you want to proceed?";
+
+        [RelayCommand]
+        private void ReplaceSave()
+        {
+            if (SelectedSave is null)
+                return;
+
+            _replaceSaveTarget = SelectedSave;
+
+            OnPropertyChanged(nameof(ReplaceSaveConfirmMessage));
+            IsReplaceSaveConfirmOpen = true;
+        }
+
+        [RelayCommand]
+        private void CancelReplaceSave()
+        {
+            IsReplaceSaveConfirmOpen = false;
+            _replaceSaveTarget = null;
+        }
+
+        [RelayCommand]
+        private async Task ConfirmReplaceSave()
+        {
+            if (_replaceSaveTarget is null)
+                return;
+
+            var target = _replaceSaveTarget;
+
+            IsReplaceSaveConfirmOpen = false;
+            _replaceSaveTarget = null;
+
+            if (SelectedGame == null)
+                return;
 
             try
             {
-                _replaceSave.Execute(SelectedGame, SelectedSave);
+                _replaceSave.Execute(SelectedGame, target);
                 await Toast.Show("Save replaced successfully!", isSuccess: true);
             }
             catch (Exception ex)

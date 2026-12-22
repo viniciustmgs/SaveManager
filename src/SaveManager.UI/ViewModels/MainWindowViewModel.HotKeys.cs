@@ -18,14 +18,25 @@ namespace SaveManager.UI.ViewModels
 
             ApplyHotKeyInputState();
 
+            IsHotKeysDisabled = !_hotKeys.OthersEnabled;
+
             _hotKeys.Apply(_settings);
 
             OnPropertyChanged(nameof(HasHotKeySupportIssue));
             OnPropertyChanged(nameof(HotKeyUnsupportedReason));
         }
 
+        private bool _isHotKeysDisabled;
+        public bool IsHotKeysDisabled
+        {
+            get => _isHotKeysDisabled;
+            set => SetProperty(ref _isHotKeysDisabled, value);
+        }
+
         private void OnOthersEnabledChanged(bool enabled)
         {
+            IsHotKeysDisabled = !enabled;
+
             _ = Toast.Show(
                 enabled ? "Save hotkeys are active" : "Save hotkeys are disabled",
                 isSuccess: true,

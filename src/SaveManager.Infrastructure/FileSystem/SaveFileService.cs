@@ -376,7 +376,8 @@ namespace SaveManager.Infrastructure.FileSystem
                 throw new ArgumentException("A folder or save with this name already exists");
 
             Directory.CreateDirectory(path);
-            File.WriteAllText(Path.Combine(path, FolderMarkerFileName), string.Empty);
+            if (game.SaveType == SaveType.Folder)
+                File.WriteAllText(Path.Combine(path, FolderMarkerFileName), string.Empty);
 
             return new SaveFolder
             {
